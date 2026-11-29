@@ -1,4 +1,4 @@
-using DefaultNamespace;
+using ParcelPricing.Models;
 using ParcelPricing.Exceptions;
 
 namespace ParcelPricing.Tests.Models;
