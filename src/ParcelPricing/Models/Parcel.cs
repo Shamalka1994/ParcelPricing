@@ -1,9 +1,11 @@
+using ParcelPricing.Exceptions;
+
 namespace DefaultNamespace;
 
 /// <summary>A box-shaped parcel with dimensions in centimetres.</summary>
 public record Parcel
 {
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when any dimension is zero or negative.</exception>
+    /// <exception cref="InvalidDimensionException">Thrown when any dimension is zero or negative.</exception>
     public Parcel(decimal lengthCm, decimal widthCm, decimal heightCm)
     {
         LengthCm = lengthCm;
@@ -31,7 +33,11 @@ public record Parcel
 
     private static decimal EnsurePositive(string paramName, decimal value)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value, paramName);
+        if (value <= 0)
+        {
+            throw new InvalidDimensionException(paramName, value);
+        }
+
         return value;
     }
 }
