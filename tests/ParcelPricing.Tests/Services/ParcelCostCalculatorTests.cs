@@ -15,6 +15,8 @@ public class ParcelCostCalculatorTests
     [InlineData(50, SizeType.Large, 15)]
     [InlineData(99.99, SizeType.Large, 15)]
     [InlineData(100, SizeType.ExtraLarge, 25)]
+    [InlineData(9.9999, SizeType.Small, 3)]
+    [InlineData(10.0001, SizeType.Medium, 8)]
     public void GivenDimensionAtSizeBoundary_WhenCalculatingParcelPrice_ThenReturnsExpectedSizeTypeAndPrice(
         double length, SizeType expectedSizeType, double expectedPrice)
     {
@@ -40,6 +42,37 @@ public class ParcelCostCalculatorTests
 
         Assert.Equal(SizeType.Large, lineItem.SizeType);
         Assert.Equal(15m, lineItem.Price);
+    }
+
+    public static TheoryData<decimal, SizeType> ExtremeDimensions => new()
+    {
+        { 0.001m, SizeType.Small },
+        { decimal.MaxValue, SizeType.ExtraLarge }
+    };
+
+    [Theory]
+    [MemberData(nameof(ExtremeDimensions))]
+    public void GivenExtremeDimension_WhenCalculatingParcelPrice_ThenReturnsExpectedSizeType(
+        decimal length, SizeType expectedSizeType)
+    {
+        var parcel = new Parcel(length, 1m, 1m);
+
+        var lineItem = _calculator.CalculateParcelPrice(parcel);
+
+        Assert.Equal(expectedSizeType, lineItem.SizeType);
+    }
+
+    [Theory]
+    [InlineData(50, 50, 50, SizeType.Large)]
+    [InlineData(10, 10, 9, SizeType.Medium)]
+    public void GivenTiedLargestDimensions_WhenCalculatingParcelPrice_ThenReturnsSizeTypeOfLargestDimension(
+        double length, double width, double height, SizeType expectedSizeType)
+    {
+        var parcel = new Parcel((decimal)length, (decimal)width, (decimal)height);
+
+        var lineItem = _calculator.CalculateParcelPrice(parcel);
+
+        Assert.Equal(expectedSizeType, lineItem.SizeType);
     }
 
     [Fact]
@@ -88,6 +121,40 @@ public class ParcelCostCalculatorTests
     public void GivenNullOrder_WhenCalculatingTotalCost_ThenThrowsArgumentNullException()
     {
         IReadOnlyList<Parcel> parcels = null!;
+
+        var act = () => _calculator.CalculateTotalCost(parcels);
+
+        Assert.Throws<ArgumentNullException>(act);
+    }
+
+    [Fact]
+    public void GivenSingleParcelOrder_WhenCalculatingTotalCost_ThenTotalEqualsParcelPrice()
+    {
+        var parcel = new Parcel(20m, 20m, 20m);
+
+        var quote = _calculator.CalculateTotalCost([parcel]);
+
+        var item = Assert.Single(quote.Items);
+        Assert.Equal(8m, item.Price);
+        Assert.Equal(8m, quote.Total);
+    }
+
+    [Fact]
+    public void GivenSameParcelTwice_WhenCalculatingTotalCost_ThenChargesEachOccurrence()
+    {
+        var parcel = new Parcel(5m, 5m, 5m);
+
+        var quote = _calculator.CalculateTotalCost([parcel, parcel]);
+
+        Assert.Equal(2, quote.Items.Count);
+        Assert.All(quote.Items, i => Assert.Same(parcel, i.Parcel));
+        Assert.Equal(6m, quote.Total);
+    }
+
+    [Fact]
+    public void GivenOrderWithNullParcel_WhenCalculatingTotalCost_ThenThrowsArgumentNullException()
+    {
+        var parcels = new List<Parcel> { new(5m, 5m, 5m), null! };
 
         var act = () => _calculator.CalculateTotalCost(parcels);
 

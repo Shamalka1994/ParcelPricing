@@ -1,3 +1,5 @@
+using ParcelPricing.Models;
+
 namespace ParcelPricing.Pricing;
 
 /// <summary>Size categories ordered from smallest to largest.</summary>
