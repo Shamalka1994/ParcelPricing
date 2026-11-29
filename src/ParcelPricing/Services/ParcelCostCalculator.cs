@@ -16,4 +16,14 @@ public class ParcelCostCalculator : IParcelCostCalculator
 
         return new ParcelLineItem(parcel, category.SizeType, category.Price);
     }
+
+    public OrderQuote CalculateTotalCost(IReadOnlyList<Parcel> parcels)
+    {
+        ArgumentNullException.ThrowIfNull(parcels);
+
+        // Materialise now so any invalid parcel fails the whole order here, not on later enumeration.
+        var items = parcels.Select(CalculateParcelPrice).ToList();
+
+        return new OrderQuote(items);
+    }
 }

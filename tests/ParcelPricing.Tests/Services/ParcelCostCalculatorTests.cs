@@ -1,3 +1,4 @@
+using ParcelPricing.Exceptions;
 using ParcelPricing.Models;
 using ParcelPricing.Services;
 
@@ -29,6 +30,7 @@ public class ParcelCostCalculatorTests
     [InlineData(56, 5, 15)]
     [InlineData(5, 56, 15)]
     [InlineData(5, 15, 56)]
+    [InlineData(5, 5, 56)]
     public void GivenOneLargeDimensionInAnyPosition_WhenCalculatingParcelPrice_ThenReturnsLarge(
         double length, double width, double height)
     {
@@ -48,5 +50,61 @@ public class ParcelCostCalculatorTests
         var act = () => _calculator.CalculateParcelPrice(parcel);
 
         Assert.Throws<ArgumentNullException>(act);
+    }
+
+    [Fact]
+    public void GivenMixedOrder_WhenCalculatingTotalCost_ThenReturnsItemsInInputOrderWithSummedTotal()
+    {
+        var parcels = new List<Parcel>
+        {
+            new(5m, 5m, 5m),
+            new(20m, 20m, 20m),
+            new(5m, 15m, 56m),
+            new(100m, 10m, 10m)
+        };
+
+        var quote = _calculator.CalculateTotalCost(parcels);
+
+        Assert.Equal(parcels, quote.Items.Select(i => i.Parcel));
+        Assert.Equal(
+            [SizeType.Small, SizeType.Medium, SizeType.Large, SizeType.ExtraLarge],
+            quote.Items.Select(i => i.SizeType));
+        Assert.Equal([3m, 8m, 15m, 25m], quote.Items.Select(i => i.Price));
+        Assert.Equal(51m, quote.Total);
+    }
+
+    [Fact]
+    public void GivenEmptyOrder_WhenCalculatingTotalCost_ThenReturnsNoItemsAndZeroTotal()
+    {
+        var parcels = new List<Parcel>();
+
+        var quote = _calculator.CalculateTotalCost(parcels);
+
+        Assert.Empty(quote.Items);
+        Assert.Equal(0m, quote.Total);
+    }
+
+    [Fact]
+    public void GivenNullOrder_WhenCalculatingTotalCost_ThenThrowsArgumentNullException()
+    {
+        IReadOnlyList<Parcel> parcels = null!;
+
+        var act = () => _calculator.CalculateTotalCost(parcels);
+
+        Assert.Throws<ArgumentNullException>(act);
+    }
+
+    [Theory]
+    [InlineData(0, 5, 5)]
+    [InlineData(5, -1, 5)]
+    public void GivenOrderWithZeroOrNegativeDimension_WhenCalculatingTotalCost_ThenThrowsInvalidDimensionException(
+        double length, double width, double height)
+    {
+        var validParcel = new Parcel(5m, 5m, 5m);
+
+        var act = () => _calculator.CalculateTotalCost(
+            [validParcel, new Parcel((decimal)length, (decimal)width, (decimal)height)]);
+
+        Assert.Throws<InvalidDimensionException>(act);
     }
 }
