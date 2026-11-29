@@ -1,4 +1,4 @@
-namespace ParcelPricing.Pricing;
+namespace ParcelPricing.Models;
 
 /// <summary>Size categories ordered from smallest to largest.</summary>
 public static class SizeCategories

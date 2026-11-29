@@ -1,6 +1,6 @@
 using ParcelPricing.Exceptions;
 
-namespace DefaultNamespace;
+namespace ParcelPricing.Models;
 
 /// <summary>A box-shaped parcel with dimensions in centimetres.</summary>
 public record Parcel

@@ -1,4 +1,4 @@
-namespace ParcelPricing.Pricing;
+namespace ParcelPricing.Models;
 
 public enum SizeType
 {
