@@ -15,19 +15,36 @@ dotnet test
 
 ## Usage
 
-_TBC_
+```csharp
+using ParcelPricing.Models;
+using ParcelPricing.Services;
+
+var calculator = new ParcelCostCalculator();
+
+var quote = calculator.CalculateTotalCost(
+[
+    new Parcel(5m, 5m, 5m),    // Small $3
+    new Parcel(20m, 20m, 20m), // Medium $8
+    new Parcel(5m, 15m, 56m)   // Large $15
+]);
+
+// quote.Total == 26m
+```
 
 ## Progress
 
 | Step   | Status      | Notes |
 |--------|-------------|-------|
-| Step 1 | Not Started |       |
+| Step 1 | Done        | Size comes from the largest dimension, and the categories live in one table. |
 | Step 2 | Not Started |       |
 | Step 3 | Not Started |       |
 | Step 4 | Not Started |       |
 | Step 5 | Not Started |       |
 
 ## Design decisions
+
+- `decimal` for money and measurements.
+- The size categories are kept in one table (`SizeCategories`) so they're easy to change.
 
 ## Assumptions
 
