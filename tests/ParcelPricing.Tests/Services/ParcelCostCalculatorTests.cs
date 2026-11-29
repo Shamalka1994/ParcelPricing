@@ -107,6 +107,51 @@ public class ParcelCostCalculatorTests
     }
 
     [Fact]
+    public void GivenSpeedyShippingOff_WhenCalculatingTotalCost_ThenNoExtrasAndTotalUnchanged()
+    {
+        var parcels = MixedOrder();
+
+        var quote = _calculator.CalculateTotalCost(parcels, speedyShipping: false);
+
+        Assert.Empty(quote.Extras);
+        Assert.Equal(51m, quote.Total);
+    }
+
+    [Fact]
+    public void GivenSpeedyShippingOn_WhenCalculatingTotalCost_ThenAddsSpeedyExtraAndDoublesTotal()
+    {
+        var parcels = MixedOrder();
+
+        var quote = _calculator.CalculateTotalCost(parcels, speedyShipping: true);
+
+        Assert.Equal([3m, 8m, 15m, 25m], quote.Items.Select(i => i.Price));
+        var extra = Assert.Single(quote.Extras);
+        Assert.Equal(new ExtraLineItem("Speedy shipping", 51m), extra);
+        Assert.Equal(102m, quote.Total);
+    }
+
+    [Fact]
+    public void GivenSpeedyShippingOnWithEmptyOrder_WhenCalculatingTotalCost_ThenAddsZeroSpeedyExtraAndZeroTotal()
+    {
+        var parcels = new List<Parcel>();
+
+        var quote = _calculator.CalculateTotalCost(parcels, speedyShipping: true);
+
+        Assert.Empty(quote.Items);
+        var extra = Assert.Single(quote.Extras);
+        Assert.Equal(new ExtraLineItem("Speedy shipping", 0m), extra);
+        Assert.Equal(0m, quote.Total);
+    }
+
+    private static List<Parcel> MixedOrder() =>
+    [
+        new(5m, 5m, 5m),
+        new(20m, 20m, 20m),
+        new(5m, 15m, 56m),
+        new(100m, 10m, 10m)
+    ];
+
+    [Fact]
     public void GivenEmptyOrder_WhenCalculatingTotalCost_ThenReturnsNoItemsAndZeroTotal()
     {
         var parcels = new List<Parcel>();

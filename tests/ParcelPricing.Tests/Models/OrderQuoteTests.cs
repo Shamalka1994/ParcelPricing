@@ -9,7 +9,7 @@ public class OrderQuoteTests
     {
         IReadOnlyList<ParcelLineItem> items = null!;
 
-        var act = () => new OrderQuote(items);
+        var act = () => new OrderQuote(items, []);
 
         Assert.Throws<ArgumentNullException>(act);
     }
@@ -17,7 +17,7 @@ public class OrderQuoteTests
     [Fact]
     public void GivenNullItems_WhenCopyingOrderQuoteWith_ThenThrowsArgumentNullException()
     {
-        var quote = new OrderQuote([]);
+        var quote = new OrderQuote([], []);
 
         var act = () => quote with { Items = null! };
 

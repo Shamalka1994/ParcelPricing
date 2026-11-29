@@ -18,13 +18,19 @@ public class ParcelCostCalculator : IParcelCostCalculator
         return new ParcelLineItem(parcel, category.SizeType, category.Price);
     }
 
-    public OrderQuote CalculateTotalCost(IReadOnlyList<Parcel> parcels)
+    public OrderQuote CalculateTotalCost(IReadOnlyList<Parcel> parcels, bool speedyShipping = false)
     {
         ArgumentNullException.ThrowIfNull(parcels);
 
         // Materialise now so any invalid parcel fails the whole order here, not on later enumeration.
         var items = parcels.Select(CalculateParcelPrice).ToList();
 
-        return new OrderQuote(items);
+        var extras = new List<ExtraLineItem>();
+        if (speedyShipping)
+        {
+            extras.Add(new ExtraLineItem("Speedy shipping", items.Sum(i => i.Price)));
+        }
+
+        return new OrderQuote(items, extras);
     }
 }
