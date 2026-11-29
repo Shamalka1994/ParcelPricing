@@ -1,0 +1,5 @@
+# Self Reflection
+- I added speedyShipping as a bool parameter. It was the quickest way to add speedy shipping without breaking any of the existing methods or behaviour. But it is difficult to scale. We could use an Order object that holds the parcels and the options. 
+- The prices are hard-coded in a static list. It looked like the simplest approach. The downside is that the calculator is tied to that static list. Tests can't swap in their own prices. So a price change, like Small going up from $3 to $4, would fail my tests even though the logic is still right. If I could make the price list a normal object passed into the calculator's constructor with today's list as the default, then tests could swap in their own prices. That would make the calculator more flexible and testable.
+- ExtraLineItem uses "Speedy shipping" as a string. Using an enum or a proper type would be safer because a typo wouldn't be caught.
+- I wrote the tests after the code, and used AI for a lot of the typing. I worked out the expected values by hand. But, writing the tests first would have given me more confidence. So it would have been great to use TDD.
